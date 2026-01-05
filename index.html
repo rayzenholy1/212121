@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Випадкова цитата (Fetch API)</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; text-align: center; }
+        #quote-container {
+            margin-top: 20px;
+            padding: 20px;
+            border: 2px dashed #333;
+            background-color: #f4f4f4;
+            display: inline-block;
+            max-width: 600px;
+            min-height: 50px;
+        }
+        .quote-text { font-size: 1.2em; font-style: italic; }
+        .quote-author { margin-top: 10px; font-weight: bold; color: #555; }
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+
+    <h1>Цитата дня</h1>
+    
+    <div id="quote-container">
+        Натисніть кнопку, щоб отримати цитату...
+    </div>
+    <br>
+    <button onclick="fetchRandomQuote()">Отримати нову цитату</button>
+
+    <script>
+        function fetchRandomQuote() {
+            const apiKey = 'ТУТ_ВАШ_API_KEY'; 
+            const url = 'https://api.api-ninjas.com/v1/quotes';
+
+            const container = document.getElementById('quote-container');
+            container.innerHTML = 'Завантаження...';
+
+            fetch(url, {
+                method: 'GET',
+                headers: {
+                    'X-Api-Key': apiKey,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP помилка! Статус: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                const quoteData = data[0];
+                
+                container.innerHTML = `
+                    <div class="quote-text">"${quoteData.quote}"</div>
+                    <div class="quote-author">— ${quoteData.author}</div>
+                `;
+            })
+            .catch(error => {
+                console.error('Сталася помилка при отриманні цитати:', error);
+                container.innerHTML = 'Не вдалося завантажити цитату. Перевірте консоль (F12) для деталей.';
+            });
+        }
+    </script>
+</body>
+</html>
